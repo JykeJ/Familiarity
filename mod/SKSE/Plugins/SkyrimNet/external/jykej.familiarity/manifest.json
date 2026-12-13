@@ -1,0 +1,11 @@
+{
+  "id": "jykej.familiarity",
+  "type": "bundle",
+  "title": "Familiarity",
+  "tagline": "NPCs remember when they met you, when they last spoke, and whether they know your name.",
+  "description": "Adds a short familiarity section to each NPC's character bio and limits how much a stranger knows about you.",
+  "author": "jykej",
+  "version": "0.1.0",
+  "external_url": "https://github.com/JykeJ/Familiarity/releases",
+  "min_skyrimnet_version": "1.3.1"
+}

@@ -1,0 +1,18 @@
+[ system ]
+You judge one thing from a short conversation excerpt: did one NPC learn the player character's name?
+Answer with exactly one word: YES or NO. Nothing else.
+A name the NPC says themself is not evidence. The name must be given by the player, or given to the NPC by someone else.
+If the name belongs to someone else, is denied, is only overheard, or is ambiguous, answer NO.
+[ end system ]
+[ user ]
+{% set npcUuid = formid_to_uuid(npcFormId) %}
+{% set pUuid = formid_to_uuid(playerFormId) %}
+{% set n = decnpc(npcUuid) %}
+{% set p = decnpc(pUuid) %}
+NPC: {{ n.name }}, {{ n.race }}.
+Player: {{ p.name }}, {{ p.race }}.
+Conversation:
+{% for line in transcript %}{{ line }}
+{% endfor %}
+Does {{ n.name }} now know that the player's name is {{ p.name }}? YES or NO.
+[ end user ]

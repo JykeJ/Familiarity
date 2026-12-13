@@ -1,0 +1,21 @@
+{% set npcUuid = formid_to_uuid(npcFormId) %}
+{% set pUuid = formid_to_uuid(playerFormId) %}
+{% set n = decnpc(npcUuid) %}
+{% set p = decnpc(pUuid) %}
+[ state npc ]
+The NPC is {{ n.name }}, a {{ n.race }}.
+[ end state ]
+[ state player ]
+The player is {{ p.name }}, a {{ p.race }}{% if playerFirstName != "" %} (also called {{ playerFirstName }}){% endif %}.
+[ end state ]
+[ state conversation ]
+{% for line in transcript %}{{ line }}
+{% endfor %}
+[ end state ]
+[ question name_learned choice ]
+Does {{ n.name }} learn the player's name in the conversation above?
+[ criteria ]
+true: the player states their own name, or someone else names the player to {{ n.name }}, and it is understood. A shorter form of the player's name counts.
+false: no one except {{ n.name }} says the player's name, the name belongs to someone else, it is denied, or it is ambiguous.
+[ end criteria ]
+[ end question ]

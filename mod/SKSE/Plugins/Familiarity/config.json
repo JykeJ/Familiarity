@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "enabled": true,
+  "debug": false,
+  "maxTrackedActors": 2000,
+  "metrics": { "enabled": false },
+  "skip": {
+    "factions": [],
+    "editorIds": [],
+    "races": [],
+    "keywords": []
+  },
+  "learning": {
+    "enabled": true,
+    "verifyWithLLM": true,
+    "useDecisionModel": true,
+    "variant": "familiarity_assess",
+    "windowBefore": 10,
+    "windowAfter": 1,
+    "quietSeconds": 5,
+    "minNameWordLength": 3,
+    "aliases": [],
+    "cooldownGameMinutes": 60,
+    "globalCooldownGameMinutes": 5,
+    "maxPerConversation": 1,
+    "chatFallback": true,
+    "strangerFallback": true,
+    "learnFromOthers": true
+  },
+  "forgetting": {
+    "enabled": true,
+    "baseForgetNameDays": 21,
+    "bondDaysPerPoint": 18,
+    "neverForgetBond": 6,
+    "qualifyingMemoryImportance": 0.5,
+    "pivotalMemoryImportance": 0.85,
+    "memoryWindow": 25,
+    "refreshGameHours": 24,
+    "resetOnTimelineClear": true
+  },
+  "reunion": {
+    "enabled": true,
+    "days": 7
+  },
+  "place": {
+    "enabled": true,
+    "blacklist": ["Skyrim", "Wilderness", "Tamriel"]
+  },
+  "history": { "flushAfterSeconds": 30, "showFirstMet": true, "showLastSpoken": true },
+  "rulesGrantNames": true,
+  "rules": [
+    {
+      "id": "companions_member",
+      "enabled": true,
+      "priority": 0,
+      "when": {
+        "playerFactionsAny": [ "Skyrim.esm:0x00048362" ],
+        "npcFactionsAny": [ "Skyrim.esm:0x00048362" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as a fellow Companion." }
+    },
+    {
+      "id": "college_member",
+      "enabled": true,
+      "priority": 0,
+      "when": {
+        "playerFactionsAny": [ "Skyrim.esm:0x0001F259" ],
+        "npcFactionsAny": [ "Skyrim.esm:0x0001F259" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as a member of the College of Winterhold." }
+    },
+    {
+      "id": "thieves_member",
+      "enabled": true,
+      "priority": 0,
+      "when": {
+        "playerFactionsAny": [ "Skyrim.esm:0x00029DA9" ],
+        "npcFactionsAny": [ "Skyrim.esm:0x00029DA9" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as a member of the Thieves Guild." }
+    },
+    {
+      "id": "db_member",
+      "enabled": true,
+      "priority": 0,
+      "when": {
+        "playerFactionsAny": [ "Skyrim.esm:0x0001BDB3" ],
+        "npcFactionsAny": [ "Skyrim.esm:0x0001BDB3" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as one of the Dark Brotherhood." }
+    },
+    {
+      "id": "harbinger",
+      "enabled": true,
+      "priority": 10,
+      "when": {
+        "playerFactionRank": { "faction": "Skyrim.esm:0x00048362", "min": 3 },
+        "npcFactionsAny": [ "Skyrim.esm:0x00048362" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as the Harbinger of the Companions." }
+    },
+    {
+      "id": "archmage",
+      "enabled": true,
+      "priority": 10,
+      "when": {
+        "playerFactionRank": { "faction": "Skyrim.esm:0x0001F259", "min": 6 },
+        "npcFactionsAny": [ "Skyrim.esm:0x0001F259" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as the Arch-Mage of the College of Winterhold." }
+    },
+    {
+      "id": "guildmaster",
+      "enabled": true,
+      "priority": 10,
+      "when": {
+        "playerFactionRank": { "faction": "Skyrim.esm:0x00029DA9", "min": 1 },
+        "npcFactionsAny": [ "Skyrim.esm:0x00029DA9" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as the Guild Master of the Thieves Guild." }
+    },
+    {
+      "id": "thane_whiterun",
+      "enabled": true,
+      "priority": 10,
+      "when": {
+        "playerQuestStagesAny": [
+          { "quest": "Skyrim.esm:0x0002610C", "stage": 160 },
+          { "quest": "Skyrim.esm:0x000A2C9E", "stage": 25 }
+        ],
+        "npcFactionsAny": [ "Skyrim.esm:0x000267EA", "Skyrim.esm:0x00028172" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as the Thane of Whiterun." }
+    },
+    {
+      "id": "thane_falkreath",
+      "enabled": true,
+      "priority": 10,
+      "when": {
+        "playerQuestStagesAny": [
+          { "quest": "Skyrim.esm:0x000A34DE", "stage": 25 }
+        ],
+        "npcFactionsAny": [ "Skyrim.esm:0x00028170", "Skyrim.esm:0x00028177" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as the Thane of Falkreath." }
+    },
+    {
+      "id": "thane_rift",
+      "enabled": true,
+      "priority": 10,
+      "when": {
+        "playerQuestStagesAny": [
+          { "quest": "Skyrim.esm:0x00065BDF", "stage": 200 }
+        ],
+        "npcFactionsAny": [ "Skyrim.esm:0x0002816B", "Skyrim.esm:0x00028186" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as the Thane of the Rift." }
+    },
+    {
+      "id": "thane_eastmarch",
+      "enabled": true,
+      "priority": 10,
+      "when": {
+        "playerQuestStagesAny": [
+          { "quest": "Skyrim.esm:0x000A2CA6", "stage": 25 }
+        ],
+        "npcFactionsAny": [ "Skyrim.esm:0x000267E3", "Skyrim.esm:0x00028173" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as the Thane of Eastmarch." }
+    },
+    {
+      "id": "thane_haafingar",
+      "enabled": true,
+      "priority": 10,
+      "when": {
+        "playerQuestStagesAny": [
+          { "quest": "Skyrim.esm:0x000A2C9B", "stage": 25 }
+        ],
+        "npcFactionsAny": [ "Skyrim.esm:0x00029DB0", "Skyrim.esm:0x0002817C" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as the Thane of Haafingar." }
+    },
+    {
+      "id": "thane_reach",
+      "enabled": true,
+      "priority": 10,
+      "when": {
+        "playerQuestStagesAny": [
+          { "quest": "Skyrim.esm:0x000A2C86", "stage": 25 }
+        ],
+        "npcFactionsAny": [ "Skyrim.esm:0x0002816C", "Skyrim.esm:0x00028178" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as the Thane of the Reach." }
+    },
+    {
+      "id": "thane_pale",
+      "enabled": true,
+      "priority": 10,
+      "when": {
+        "playerQuestStagesAny": [
+          { "quest": "Skyrim.esm:0x000A34D4", "stage": 25 }
+        ],
+        "npcFactionsAny": [ "Skyrim.esm:0x0002816E", "Skyrim.esm:0x0002817F" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as the Thane of the Pale." }
+    },
+    {
+      "id": "thane_hjaalmarch",
+      "enabled": true,
+      "priority": 10,
+      "when": {
+        "playerQuestStagesAny": [
+          { "quest": "Skyrim.esm:0x000A34CE", "stage": 25 }
+        ],
+        "npcFactionsAny": [ "Skyrim.esm:0x0002816D", "Skyrim.esm:0x0002817D" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as the Thane of Hjaalmarch." }
+    },
+    {
+      "id": "thane_winterhold",
+      "enabled": true,
+      "priority": 10,
+      "when": {
+        "playerQuestStagesAny": [
+          { "quest": "Skyrim.esm:0x000A34D7", "stage": 25 }
+        ],
+        "npcFactionsAny": [ "Skyrim.esm:0x0002816F", "Skyrim.esm:0x00028181" ]
+      },
+      "grants": { "name": true, "pinned": false, "note": "You know them as the Thane of Winterhold." }
+    }
+  ]
+}

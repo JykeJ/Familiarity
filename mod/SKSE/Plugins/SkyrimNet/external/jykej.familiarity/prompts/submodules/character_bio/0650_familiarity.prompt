@@ -1,0 +1,34 @@
+{% if render_mode == "full" or render_mode == "thoughts" or render_mode == "transform" %}
+{% if papyrus_util("GetIntValue", null, "Fam_Disabled", 0) == 0 %}
+{% if not responseTarget or responseTarget.type == "player" %}
+{% if papyrus_util("GetIntValue", actorUUID, "Fam_Skip", 0) == 0 %}
+{% if not is_player(actorUUID) %}
+{% set follower = is_follower(actorUUID) %}
+{% set firstMetRaw = papyrus_util("GetFloatValue", actorUUID, "Fam_FirstMet", 0.0) %}
+{% set fallback = firstMetRaw <= 0.0 and not follower and papyrus_util("GetIntValue", null, "Fam_Cfg_StrangerFallback", 1) == 1 and get_relationship_rank(actorUUID, player.UUID) == 0 %}
+{% set forgetRaw = papyrus_util("GetFloatValue", actorUUID, "Fam_ForgetNameAt", -1.0) %}
+{% if firstMetRaw > 0.0 or fallback or forgetRaw >= 0.0 %}
+{% set nowRaw = get_global_value("GameDaysPassed") + 1.0 %}
+{% set metPlace = papyrus_util("GetStringValue", actorUUID, "Fam_MetPlace", "") %}
+{% set nameKnown = follower or (forgetRaw >= 0.0 and (forgetRaw == 0.0 or nowRaw < forgetRaw)) %}
+{% set nameFaded = forgetRaw > 0.0 and nowRaw >= forgetRaw %}
+## What You Know About {{ player.name }}
+{% if not follower %}{% if nameKnown %}{% if firstMetRaw > 0.0 %}- You know them by their name.
+{% else %}- You have not met them, but you know their name.
+{% endif %}{% elif nameFaded %}- You have met them before, but their name escapes you. Do not use their name in your own speech.
+{% else %}- You do not know their name. Until you learn it, address them by what you can see.
+{% endif %}{% endif %}
+{% if firstMetRaw > 0.0 %}
+{% if papyrus_util("GetIntValue", null, "Fam_Cfg_ShowFirstMet", 1) == 1 %}
+{% set knownDays = nowRaw - firstMetRaw %}
+- You first met them {% if knownDays < 0.5 %}today{% elif knownDays < 1.5 %}yesterday{% elif knownDays < 2.5 %}two days ago{% elif knownDays < 3.5 %}three days ago{% elif knownDays < 8.0 %}about a week ago{% elif knownDays < 12.0 %}a little over a week ago{% elif knownDays < 17.0 %}about two weeks ago{% elif knownDays < 30.0 %}a few weeks ago{% elif knownDays < 45.0 %}about a month ago{% elif knownDays < 75.0 %}a couple of months ago{% else %}several months ago{% endif %}{% if metPlace != "" %} in {{ metPlace }}{% endif %}.
+{% endif %}
+{% if papyrus_util("GetIntValue", null, "Fam_Cfg_ShowLastSpoken", 1) == 1 %}
+{% if not follower %}{% set lastSpokeRaw = papyrus_util("GetFloatValue", actorUUID, "Fam_LastSpoke", 0.0) %}{% if lastSpokeRaw <= 0.0 %}- You have seen them before, but you have never spoken properly.
+{% else %}{% set sinceRaw = nowRaw - lastSpokeRaw %}{% if sinceRaw >= 0.5 %}- It has been {% if sinceRaw < 1.5 %}about a day{% elif sinceRaw < 2.5 %}two days{% elif sinceRaw < 3.5 %}three days{% elif sinceRaw < 8.0 %}about a week{% elif sinceRaw < 12.0 %}a little over a week{% elif sinceRaw < 17.0 %}about two weeks{% elif sinceRaw < 30.0 %}a few weeks{% elif sinceRaw < 45.0 %}about a month{% elif sinceRaw < 75.0 %}a couple of months{% else %}several months{% endif %} since you last spoke.
+{% endif %}{% endif %}{% endif %}
+{% endif %}
+{% endif %}
+{% set note = papyrus_util("GetStringValue", actorUUID, "Fam_Note", "") %}{% if note != "" %}- {{ note }}
+{% endif %}
+{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}

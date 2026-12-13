@@ -1,0 +1,324 @@
+plugin:
+  name: "Familiarity"
+  version: "0.1.0"
+  description: "NPCs remember when they met you, when they last spoke, and whether they know your name. Public standing (titles, guilds) is limited to the people who would plausibly know it."
+
+variants:
+  - name: familiarity_assess
+    description: "Chat fallback used when the decision model is unavailable: decides whether an NPC learned the player's name from a short conversation excerpt. Prefer LOW temperature, structured output OFF and reasoning OFF."
+
+schema:
+  fields:
+    - name: "Enabled"
+      path: "enabled"
+      type: "bool"
+      description: "Master switch. Off stops all familiarity tracking and removes the bio section; existing records are kept. Default: on."
+      defaultValue: true
+      category: "General"
+
+    - name: "Debug Logging"
+      path: "debug"
+      type: "bool"
+      description: "Detailed diagnostics in Familiarity.log: every counted line, rule match, bond score, projection and assessment. Default: off."
+      defaultValue: false
+      category: "General"
+
+    - name: "Max Tracked Actors"
+      path: "maxTrackedActors"
+      type: "int"
+      description: "Upper bound on tracked NPCs; at the cap the least recently spoken unpinned NPC is evicted. 0 disables the limit. Range: 0 or more. Default: 2000."
+      defaultValue: 2000
+      min: 0
+      max: 10000
+      category: "General"
+
+    - name: "Metrics Timing Lines"
+      path: "metricsEnabled"
+      type: "bool"
+      description: "Write timing lines (Project, ProjectAll, mirror, bond, Drain) to Familiarity.log. Diagnostic only. Default: off."
+      defaultValue: false
+      category: "General"
+
+    - name: "Learn Names From Conversation"
+      path: "learningEnabled"
+      type: "bool"
+      description: "NPCs can learn the player's name when the player says it. Default: on."
+      defaultValue: true
+      category: "Name Learning"
+
+    - name: "Verify Names With the Decision Model"
+      path: "verifyWithLLM"
+      type: "bool"
+      description: "An LLM decides whether the NPC actually learned the name. Default: on."
+      defaultValue: true
+      category: "Name Learning"
+
+    - name: "Use Decision Model"
+      path: "useDecisionModel"
+      type: "bool"
+      description: "When Verify is on, use the decision model. Off uses the chat prompt only. Default: on."
+      defaultValue: true
+      category: "Name Learning"
+
+    - name: "Stranger Fallback"
+      path: "strangerFallback"
+      type: "bool"
+      description: "Render 'you do not know their name' for an NPC with no record yet. Default: on."
+      defaultValue: true
+      category: "Name Learning"
+
+    - name: "Name Assessment Variant"
+      path: "learningVariant"
+      type: "string"
+      description: "OpenRouter variant for the chat fallback. Must exist in your config. Default: familiarity_assess."
+      defaultValue: "familiarity_assess"
+      category: "Name Learning"
+
+    - name: "Transcript Lines Before"
+      path: "windowBefore"
+      type: "int"
+      description: "Dialogue lines before the name mention included in the transcript. Range: 0 or more. Default: 10."
+      defaultValue: 10
+      min: 0
+      max: 50
+      category: "Name Learning"
+
+    - name: "Transcript Lines After"
+      path: "windowAfter"
+      type: "int"
+      description: "Lines after the mention collected before asking (1 = the NPC's reply). Range: 0 or more. Default: 1."
+      defaultValue: 1
+      min: 0
+      max: 10
+      category: "Name Learning"
+
+    - name: "Quiet Seconds"
+      path: "quietSeconds"
+      type: "int"
+      description: "Fallback wait if no further line arrives. Range: 1 or more. Default: 5."
+      defaultValue: 5
+      min: 1
+      max: 60
+      category: "Name Learning"
+
+    - name: "Min Name Word Length"
+      path: "minNameWordLength"
+      type: "int"
+      description: "Shortest word of a multi-word player name used for matching. Range: 1 or more. Default: 3."
+      defaultValue: 3
+      min: 1
+      max: 20
+      category: "Name Learning"
+
+    - name: "Player Aliases"
+      path: "aliases"
+      type: "string"
+      description: "Extra names the player may be called, comma-separated. Default: empty."
+      defaultValue: ""
+      category: "Name Learning"
+
+    - name: "Per-NPC Cooldown (game minutes)"
+      path: "cooldownGameMinutes"
+      type: "int"
+      description: "Game minutes before the same NPC can be assessed again. Range: 0 or more. Default: 60."
+      defaultValue: 60
+      min: 0
+      max: 1440
+      category: "Name Learning"
+
+    - name: "Global Cooldown (game minutes)"
+      path: "globalCooldownGameMinutes"
+      type: "int"
+      description: "Game minutes between assessments across all NPCs. Range: 0 or more. Default: 5."
+      defaultValue: 5
+      min: 0
+      max: 1440
+      category: "Name Learning"
+
+    - name: "Max Assessments Per Conversation"
+      path: "maxPerConversation"
+      type: "int"
+      description: "Assessments per NPC per conversation. Range: 0 or more. Default: 1."
+      defaultValue: 1
+      min: 0
+      max: 10
+      category: "Name Learning"
+
+    - name: "Chat Prompt Fallback"
+      path: "chatFallback"
+      type: "bool"
+      description: "Fall back to the chat prompt when the decision model is unavailable. Default: on."
+      defaultValue: true
+      category: "Name Learning"
+
+    - name: "Learn Names From Other NPCs"
+      path: "learnFromOthers"
+      type: "bool"
+      description: "An NPC can learn the name when another names the player to them. Default: on."
+      defaultValue: true
+      category: "Name Learning"
+
+    - name: "Forget Names Over Time"
+      path: "forgettingEnabled"
+      type: "bool"
+      description: "Names fade when an NPC has little history with the player. Default: on."
+      defaultValue: true
+      category: "Forgetting"
+
+    - name: "Days Before a Name Fades"
+      path: "baseForgetNameDays"
+      type: "int"
+      description: "Game days after the last conversation before a name starts to fade. Range: 0 or more. Default: 21."
+      defaultValue: 21
+      min: 0
+      max: 365
+      category: "Forgetting"
+
+    - name: "Extra Days Per Bond Point"
+      path: "bondDaysPerPoint"
+      type: "int"
+      description: "Extra game days before fading granted per bond point. Range: 0 or more. Default: 18."
+      defaultValue: 18
+      min: 0
+      max: 365
+      category: "Forgetting"
+
+    - name: "Bond Needed to Never Forget"
+      path: "neverForgetBond"
+      type: "int"
+      description: "Bond score from which the name never fades. Range: 0 or more. Default: 6."
+      defaultValue: 6
+      min: 0
+      max: 100
+      category: "Forgetting"
+
+    - name: "Qualifying Memory Importance"
+      path: "qualifyingMemoryImportance"
+      type: "float"
+      description: "Minimum importance for a memory naming the player to count toward the bond. Range: 0-1. Default: 0.5."
+      defaultValue: 0.5
+      min: 0.0
+      max: 1.0
+      category: "Forgetting"
+
+    - name: "Pivotal Memory Importance"
+      path: "pivotalMemoryImportance"
+      type: "float"
+      description: "A memory at or above this importance naming the player means the name is never forgotten. Range: 0-1. Default: 0.85."
+      defaultValue: 0.85
+      min: 0.0
+      max: 1.0
+      category: "Forgetting"
+
+    - name: "Memory Window"
+      path: "memoryWindow"
+      type: "int"
+      description: "Recent memories examined per bond refresh. Range: 1 or more. Default: 25."
+      defaultValue: 25
+      min: 1
+      max: 100
+      category: "Forgetting"
+
+    - name: "Refresh Hours"
+      path: "refreshGameHours"
+      type: "int"
+      description: "Game hours before an NPC's bond is recalculated. Range: 0 or more. Default: 24."
+      defaultValue: 24
+      min: 0
+      max: 720
+      category: "Forgetting"
+
+    - name: "Reset On Timeline Clear"
+      path: "resetOnTimelineClear"
+      type: "bool"
+      description: "Clear familiarity records when the timeline is cleared. Default: on."
+      defaultValue: true
+      category: "Forgetting"
+
+    - name: "Reunion Notices"
+      path: "reunionEnabled"
+      type: "bool"
+      description: "After a long gap, record that it has been a while so the model can allude to it. Default: on."
+      defaultValue: true
+      category: "Reunion"
+
+    - name: "Days Before a Reunion Notice"
+      path: "reunionDays"
+      type: "int"
+      description: "Game days without contact before a reunion notice is written. Range: 1 or more. Default: 7."
+      defaultValue: 7
+      min: 1
+      max: 365
+      category: "Reunion"
+
+    - name: "Flush Last-Spoken After (seconds)"
+      path: "flushAfterSeconds"
+      type: "int"
+      description: "Real seconds of silence before the displayed last-spoken time is updated. Range: 10 or more. Default: 30."
+      defaultValue: 30
+      min: 10
+      max: 600
+      category: "History"
+
+    - name: "Show First Meeting"
+      path: "showFirstMet"
+      type: "bool"
+      description: "Render how long ago the first meeting was. Default: on."
+      defaultValue: true
+      category: "History"
+
+    - name: "Show Last Spoken"
+      path: "showLastSpoken"
+      type: "bool"
+      description: "Render how long it has been since the last conversation. Default: on."
+      defaultValue: true
+      category: "History"
+
+    - name: "Grant Names From Titles and Guilds"
+      path: "rulesGrantNames"
+      type: "bool"
+      description: "Titles and guild knowledge also teach the NPC the player's name. Default: on."
+      defaultValue: true
+      category: "Public Knowledge"
+
+    - name: "Record Meeting Place"
+      path: "placeEnabled"
+      type: "bool"
+      description: "Remember where the first meeting happened and mention it in the bio. Default: on."
+      defaultValue: true
+      category: "Public Knowledge"
+
+    - name: "Meeting Place Blacklist"
+      path: "placeBlacklist"
+      type: "string"
+      description: "Place names never recorded as a first meeting, comma-separated. Default: Skyrim, Wilderness, Tamriel."
+      defaultValue: "Skyrim, Wilderness, Tamriel"
+      category: "Public Knowledge"
+
+    - name: "Skip Factions"
+      path: "skipFactions"
+      type: "string"
+      description: "Faction identifiers whose members are excluded, comma-separated. Use Plugin.esp:0xFORMID or an EditorID. Default: empty."
+      defaultValue: ""
+      category: "Skipped Actors"
+
+    - name: "Skip Editor IDs"
+      path: "skipEditorIds"
+      type: "string"
+      description: "NPC EditorIDs or Plugin.esp:0xFORMID references to exclude, comma-separated. Default: empty."
+      defaultValue: ""
+      category: "Skipped Actors"
+
+    - name: "Skip Races"
+      path: "skipRaces"
+      type: "string"
+      description: "Race identifiers to exclude, comma-separated. Default: empty."
+      defaultValue: ""
+      category: "Skipped Actors"
+
+    - name: "Skip Keywords"
+      path: "skipKeywords"
+      type: "string"
+      description: "Keyword identifiers; actors carrying any are excluded, comma-separated. Default: empty."
+      defaultValue: ""
+      category: "Skipped Actors"

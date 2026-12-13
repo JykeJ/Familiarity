@@ -1,0 +1,41 @@
+# Build output and dependencies
+build/
+out/
+release/
+vcpkg_installed/
+refs/
+CMakeUserPresets.json
+
+# Compiled artifacts
+*.dll
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.obj
+*.pex
+*.bsa
+*.ba2
+*.zip
+*.7z
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.VC.db
+*.opendb
+
+# Logs and caches
+*.log
+
+# Local notes that must never be published
+_staging-notes.txt
+AGENTS.md
+CHECKPOINT.md
+
+# OS
+Thumbs.db
+.DS_Store
